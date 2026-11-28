@@ -2,7 +2,7 @@ module m_tar
 
     !! Tar-archive module
     !!
-    !! Copyright 2025 Takuto Maeda, All rights reserved. This project is released under the MIT license. 
+    !! Copyright 2025-2026 Takuto Maeda, All rights reserved. This project is released under the MIT license. 
 
     use iso_c_binding, only: c_null_char
 
