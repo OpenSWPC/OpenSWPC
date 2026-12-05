@@ -1,10 +1,11 @@
 {
     "files.associations": {
-        "makefile.*": "makefile",
-        "Makefile.*": "makefile",
+        "makefile*.*": "makefile",
+        "Makefile*.*": "makefile",
         "*.inf": "FortranFreeForm",
         "*.dat": "shellscript",
         "*.ll": "shellscript",
+        "*.xy": "shellscript",
         "*.lst": "shellscript",
         "*.gmt": "shellscript"
     }
