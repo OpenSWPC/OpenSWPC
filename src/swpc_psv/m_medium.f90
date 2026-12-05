@@ -218,7 +218,7 @@ contains
             kob(:) = kbeg - 1
 
             !! kfs, kob must be defined one-grid outside of (beg, end) for detecting kfs_top & kfs_bot
-            do i = ibeg - 1, iend + 2
+            do i = ibeg - 2, iend + 3
                 do k = kbeg, kend - 1
 
                     !! air(ocean)-to-solid boundary

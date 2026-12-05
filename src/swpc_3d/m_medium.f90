@@ -364,8 +364,8 @@ contains
             !! Detect free surfaces as material interface
             !! kfs, kob must be defined ibeg-1:iend+2, jbeg-1:jend+2 to detect (kfs|kob)_top/bot .
             !$omp parallel do private(i,j,k)
-            do j = jbeg - 1, jend + 2
-                do i = ibeg - 1, iend + 2
+            do j = jbeg - 2, jend + 3
+                do i = ibeg - 2, iend + 3
                     do k = kbeg, kend - 1
 
                         !! air(ocean)-to-solid boundary
