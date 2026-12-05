@@ -1,4 +1,3 @@
-#                                                    -*- mode:sh -*-
 # stloc.ll
 #
 # station location data by geographical format. 

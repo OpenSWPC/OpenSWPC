@@ -1,4 +1,3 @@
-##                                   -*- mode:makefile -*-
 ##
 ## makefile.arch
 ##
@@ -34,7 +33,7 @@ ifeq ($(arch),ubuntu-gfortran)
   ifeq ($(debug),true)
     FFLAGS  = -Wall -pedantic -fbounds-check -O -Wuninitialized \
 	          -ffpe-trap=invalid,zero,overflow -fbacktrace -O0 \
-	          -D_DEBUG 
+	          -cpp -foepnmp -D_DEBUG 
   endif
 
 endif
@@ -120,11 +119,26 @@ endif
 # NVIDIA dgx-spark
 ifeq ($(arch), dgx-spark)
   FC      := mpifort
-  FFLAGS  := -fast -Minfo=all -acc -cpp -mp \
-             -gpu=cc121,mem:unified
   NCLIB   := -Wl,-rpath,$(shell nf-config --prefix)/lib
   NCINC   := -I$(shell nf-config --includedir)
   NETCDF  := $(shell nf-config --flibs)
+
+  FFLAGS  := -fast -Minfo=all -acc -cpp -mp \
+             -gpu=cc121,mem:unified,lineinfo
+
+  ifeq ($(debug),cpu)
+    FFLAGS := -cpp -mp -acc=host \
+              -O0 -g -traceback \
+              -Mbounds -Mchkptr -Mchkstk \
+              -Mdclchk -Mstandard -Ktrap=fp \
+              -D_DEBUG
+  else ifeq ($(debug),gpu)
+    FFLAGS := -cpp -mp -acc \
+              -O0 -g -traceback \
+              -Mdclchk -Mstandard -Ktrap=fp \
+              -gpu=cc121,mem:unified,debug \
+              -D_DEBUG
+  endif
 endif
 
 
