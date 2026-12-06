@@ -33,7 +33,7 @@ ifeq ($(arch),ubuntu-gfortran)
   ifeq ($(debug),true)
     FFLAGS  = -Wall -pedantic -fbounds-check -O -Wuninitialized \
 	          -ffpe-trap=invalid,zero,overflow -fbacktrace -O0 \
-	          -cpp -foepnmp -D_DEBUG 
+	          -cpp -fopenmp -D_DEBUG 
   endif
 
 endif
