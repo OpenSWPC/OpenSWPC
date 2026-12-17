@@ -89,7 +89,7 @@ endif
 # NVIDIA dgx-spark
 ifeq ($(arch), dgx-spark)
   FC      = nvfortran
-  FFLAGS  = -fast -Minfo=all -Mconcur -cpp -mp 
+  FFLAGS  = -fast -Minfo=all -Mconcur -cpp 
   NCLIB   := -Wl,-rpath,$(shell nf-config --prefix)/lib
   NCINC   := -I$(shell nf-config --includedir)
   NETCDF  := $(shell nf-config --flibs)
