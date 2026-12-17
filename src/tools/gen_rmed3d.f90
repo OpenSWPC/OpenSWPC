@@ -121,7 +121,7 @@ contains
         call nc_chk(nf90_put_att(ncid, varid_y, 'units', 'km'))
         call nc_chk(nf90_put_att(ncid, varid_z, 'units', 'km'))
         call nc_chk(nf90_put_att(ncid, varid_x, 'actual_range', (/xx(1), xx(nx)/)))
-        call nc_chk(nf90_put_att(ncid, varid_y, 'actual_range', (/yy(1), yy(nx)/)))
+        call nc_chk(nf90_put_att(ncid, varid_y, 'actual_range', (/yy(1), yy(ny)/)))
         call nc_chk(nf90_put_att(ncid, varid_z, 'actual_range', (/zz(1), zz(nz)/)))
         call nc_chk(nf90_def_var(ncid, "random media", NF90_REAL, (/dimid_x, dimid_y, dimid_z/), varid_r))
         call nc_chk(nf90_put_att(ncid, varid_r, 'long_name', 'random media'))

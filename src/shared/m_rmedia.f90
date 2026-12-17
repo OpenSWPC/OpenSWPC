@@ -78,7 +78,7 @@ contains
         real(SP)    :: psdf
         integer     :: i, j, k
         real(SP)    :: m
-        real(SP)    :: aepsil
+        real(DP)    :: aepsil, npts_dp
         integer, allocatable :: seedval(:)
         integer :: nseed
 
@@ -145,15 +145,15 @@ contains
 
         !! epsilon correction so that  epsilon^2 = sum( media^2 )
         aepsil = 0.0_dp
+        npts_dp = real(nx, DP) * real(ny, DP) * real(nz, DP)
         do k = 1, nz
             do j = 1, ny
                 do i = 1, nx
-                    aepsil = aepsil + media(i, j, k)**2
+                    aepsil = aepsil + real(media(i, j, k), DP)**2
                 end do
             end do
         end do
-
-        aepsil = sqrt(aepsil / dble(nx * ny * nz))
+        aepsil = sqrt(aepsil / npts_dp)
 
         media = media * epsil / aepsil
 
@@ -190,21 +190,21 @@ contains
         !! #### See
         !!  Roth and Korn (1992), doi:10.1111/j.1365-246X.1993.tb01442.x
 
-        integer, intent(in)  :: ptype           !< type of random media
-        integer, intent(in)  :: nx              !< size of x-direction
-        integer, intent(in)  :: ny              !< size of y-direction
-        integer, intent(in)  :: nz              !< size of z-direction
-        real(SP), intent(in)  :: dx              !< grid width of x-direction
-        real(SP), intent(in)  :: dy              !< grid width of y-direction
-        real(SP), intent(in)  :: dz              !< grid width of y-direction
-        real(SP), intent(in)  :: a               !< correlation length of random media
-        real(SP), intent(in)  :: epsil           !< fractional fluctuation of random media
-        real(SP), intent(in)  :: kappa           !< von Karman parameter; not used for gaussian/exponential type
-        real(SP), intent(out) :: x(nx)           !< x dataloc array
-        real(SP), intent(out) :: y(ny)           !< y dataloc array
-        real(SP), intent(out) :: z(nz)           !< z dataloc array
-        real(SP), intent(out) :: media(nx, ny, nz) !< random media
-        integer, intent(in), optional :: seed   !< seed number of random variable; Default automatically generate seed from clock
+        integer,  intent(in)  :: ptype              !< type of random media
+        integer,  intent(in)  :: nx                 !< size of x-direction
+        integer,  intent(in)  :: ny                 !< size of y-direction
+        integer,  intent(in)  :: nz                 !< size of z-direction
+        real(SP), intent(in)  :: dx                 !< grid width of x-direction
+        real(SP), intent(in)  :: dy                 !< grid width of y-direction
+        real(SP), intent(in)  :: dz                 !< grid width of y-direction
+        real(SP), intent(in)  :: a                  !< correlation length of random media
+        real(SP), intent(in)  :: epsil              !< fractional fluctuation of random media
+        real(SP), intent(in)  :: kappa              !< von Karman parameter; not used for gaussian/exponential type
+        real(SP), intent(out) :: x(nx)              !< x dataloc array
+        real(SP), intent(out) :: y(ny)              !< y dataloc array
+        real(SP), intent(out) :: z(nz)              !< z dataloc array
+        real(SP), intent(out) :: media(nx, ny, nz)  !< random media
+        integer, intent(in), optional :: seed       !< seed number of random variable; Default automatically generate seed from clock
 
         complex(SP), allocatable :: bb(:, :, :)
         real(SP)    :: kx(nx), ky(ny), kz(nz)     ! wavenumber vector
@@ -212,7 +212,7 @@ contains
         real(SP)    :: psdf
         integer     :: i, j, k
         real(SP)    :: m
-        real(SP)    :: aepsil
+        real(DP)    :: aepsil, npts_dp
         integer, allocatable :: seedval(:)
         integer :: nseed
 
@@ -279,15 +279,15 @@ contains
 
         !! epsilon correction so that  epsilon^2 = sum( media^2 )
         aepsil = 0.0_dp
+        npts_dp = real(nx, DP) * real(ny, DP) * real(nz, DP)
         do k = 1, nz
             do j = 1, ny
                 do i = 1, nx
-                    aepsil = aepsil + media(i, j, k)**2
+                    aepsil = aepsil + real(media(i, j, k), DP)**2
                 end do
             end do
         end do
-
-        aepsil = sqrt(aepsil / dble(nx * ny * nz))
+        aepsil = sqrt(aepsil / npts_dp)
 
         media = media * epsil / aepsil
 
@@ -343,7 +343,7 @@ contains
         complex(SP), allocatable :: aa(:, :)
         real(SP) :: psdf
         integer :: i, j
-        real(SP) :: aepsil
+        real(DP) :: aepsil, npts_dp
         integer, allocatable :: seedval(:)
         integer :: nseed
 
@@ -399,13 +399,14 @@ contains
         media = media - sum(media) / dble(nx * ny)
 
         !! epsilon correction so that  epsilon^2 = sum( media^2 )
-        aepsil = 0.0
+        aepsil = 0.0_dp
+        npts_dp = real(nx, DP) * real(ny, DP)
         do i = 1, nx
             do j = 1, ny
-                aepsil = aepsil + media(i, j)**2
+                aepsil = aepsil + real(media(i, j), DP)**2
             end do
         end do
-        aepsil = sqrt(aepsil / dble(nx * ny))
+        aepsil = sqrt(aepsil / npts_dp)
 
         media = media * epsil / aepsil
 
@@ -442,7 +443,7 @@ contains
         real(SP) :: psdf
         integer :: i, j
         real(SP) :: m
-        real(SP) :: aepsil
+        real(DP) :: aepsil, npts_dp
         integer, allocatable :: seedval(:)
         integer :: nseed
 
@@ -499,14 +500,15 @@ contains
         ! remove mean
         media = media - sum(media) / dble(nx * ny)
 
-        ! epsilon correction so that  epsilon^2 = sum( media^2 )
-        aepsil = 0.0
+        !! epsilon correction so that  epsilon^2 = sum( media^2 )
+        aepsil = 0.0_dp
+        npts_dp = real(nx, DP) * real(ny, DP)
         do i = 1, nx
             do j = 1, ny
-                aepsil = aepsil + media(i, j)**2
+                aepsil = aepsil + real(media(i, j), DP)**2
             end do
         end do
-        aepsil = sqrt(aepsil / dble(nx * ny))
+        aepsil = sqrt(aepsil / npts_dp)
 
         media = media * epsil / aepsil
         do i = 1, nx
