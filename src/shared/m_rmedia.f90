@@ -74,7 +74,6 @@ contains
 
         complex(SP), allocatable :: bb(:, :, :)
         real(SP)    :: kx(nx), ky(ny), kz(nz)     ! wavenumber vector
-        integer     :: ic
         real(SP)    :: psdf
         integer     :: i, j, k
         real(SP)    :: m
@@ -84,17 +83,16 @@ contains
 
         allocate (bb(nx, ny, nz))
 
-        !! initialize random seed by specified value or clock
-        call random_seed(size=nseed)
-        allocate (seedval(nseed))
+        ! initialize random seed by specified value (if given)
         if (present(seed)) then
+            call random_seed(size=nseed)
+            allocate (seedval(nseed))
             seedval = seed
+            call random_seed(put=seedval)
+            deallocate (seedval)
         else
-            call system_clock(count=ic)
-            seedval = ic
+            call random_seed()
         end if
-        call random_seed(put=seedval)
-        deallocate (seedval)
 
         !! random value
         do k = 1, nz
@@ -208,7 +206,6 @@ contains
 
         complex(SP), allocatable :: bb(:, :, :)
         real(SP)    :: kx(nx), ky(ny), kz(nz)     ! wavenumber vector
-        integer     :: ic
         real(SP)    :: psdf
         integer     :: i, j, k
         real(SP)    :: m
@@ -218,17 +215,16 @@ contains
 
         allocate (bb(nx, ny, nz))
 
-        ! initialize random seed by specified value or clock
-        call random_seed(size=nseed)
-        allocate (seedval(nseed))
+        ! initialize random seed by specified value (if given)
         if (present(seed)) then
+            call random_seed(size=nseed)
+            allocate (seedval(nseed))
             seedval = seed
+            call random_seed(put=seedval)
+            deallocate (seedval)
         else
-            call system_clock(count=ic)
-            seedval = ic
+            call random_seed()
         end if
-        call random_seed(put=seedval)
-        deallocate (seedval)
 
         ! random value
         do k = 1, nz
@@ -339,7 +335,6 @@ contains
         integer, intent(in), optional :: seed    !< seed number of random variable
 
         real(SP) :: kx(nx), ky(ny)     ! wavenumber vector
-        integer  :: ic ! seed
         complex(SP), allocatable :: aa(:, :)
         real(SP) :: psdf
         integer :: i, j
@@ -349,17 +344,16 @@ contains
 
         allocate (aa(nx, ny))
 
-        !! initialize random seed by specified value or clock
-        call random_seed(size=nseed)
-        allocate (seedval(nseed))
+        ! initialize random seed by specified value (if given)
         if (present(seed)) then
+            call random_seed(size=nseed)
+            allocate (seedval(nseed))
             seedval = seed
+            call random_seed(put=seedval)
+            deallocate (seedval)
         else
-            call system_clock(count=ic)
-            seedval = ic
+            call random_seed()
         end if
-        call random_seed(put=seedval)
-        deallocate (seedval)
 
         !! random value
         do i = 1, nx
@@ -438,7 +432,6 @@ contains
         integer, intent(in), optional :: seed  !< seed number of random variable
 
         real(SP) :: kx(nx), ky(ny)     ! wavenumber vector
-        integer  :: ic ! seed
         complex(SP), allocatable  :: aa(:, :)
         real(SP) :: psdf
         integer :: i, j
@@ -449,17 +442,16 @@ contains
 
         allocate (aa(nx, ny))
 
-        ! initialize random seed by specified value or clock
-        call random_seed(size=nseed)
-        allocate (seedval(nseed))
+        ! initialize random seed by specified value (if given)
         if (present(seed)) then
+            call random_seed(size=nseed)
+            allocate (seedval(nseed))
             seedval = seed
+            call random_seed(put=seedval)
+            deallocate (seedval)
         else
-            call system_clock(count=ic)
-            seedval = ic
+            call random_seed()
         end if
-        call random_seed(put=seedval)
-        deallocate (seedval)
 
         ! random value
         do i = 1, nx
