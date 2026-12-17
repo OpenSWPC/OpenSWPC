@@ -138,12 +138,13 @@ contains
         !! inverse transform
         call fk__k2x_3d(nx, ny, nz, dx, dy, dz, bb, media)
 
+        npts_dp = real(nx, DP) * real(ny, DP) * real(nz, DP)
+
         !! remove mean
-        media = media - sum(media) / dble(nx * ny * nz)
+        media = media - sum(media) / npts_dp
 
         !! epsilon correction so that  epsilon^2 = sum( media^2 )
         aepsil = 0.0_dp
-        npts_dp = real(nx, DP) * real(ny, DP) * real(nz, DP)
         do k = 1, nz
             do j = 1, ny
                 do i = 1, nx
@@ -270,12 +271,13 @@ contains
         !! inverse transform
         call fk__k2x_3d(nx, ny, nz, dx, dy, dz, bb, media)
 
+        npts_dp = real(nx, DP) * real(ny, DP) * real(nz, DP)
+
         !! remove mean
-        media = media - sum(media) / dble(nx * ny * nz)
+        media = media - sum(media) / npts_dp
 
         !! epsilon correction so that  epsilon^2 = sum( media^2 )
         aepsil = 0.0_dp
-        npts_dp = real(nx, DP) * real(ny, DP) * real(nz, DP)
         do k = 1, nz
             do j = 1, ny
                 do i = 1, nx
@@ -389,12 +391,13 @@ contains
         !! inverse transform
         call fk__k2x_2d(nx, ny, dx, dy, aa, media)
 
+        npts_dp = real(nx, DP) * real(ny, DP)
+
         !! remove mean
-        media = media - sum(media) / dble(nx * ny)
+        media = media - sum(media) / npts_dp
 
         !! epsilon correction so that  epsilon^2 = sum( media^2 )
         aepsil = 0.0_dp
-        npts_dp = real(nx, DP) * real(ny, DP)
         do i = 1, nx
             do j = 1, ny
                 aepsil = aepsil + real(media(i, j), DP)**2
@@ -489,12 +492,13 @@ contains
         ! inverse transform
         call fk__k2x_2d(nx, ny, dx, dy, aa, media)
 
+        npts_dp = real(nx, DP) * real(ny, DP)
+
         ! remove mean
-        media = media - sum(media) / dble(nx * ny)
+        media = media - sum(media) / npts_dp
 
         !! epsilon correction so that  epsilon^2 = sum( media^2 )
         aepsil = 0.0_dp
-        npts_dp = real(nx, DP) * real(ny, DP)
         do i = 1, nx
             do j = 1, ny
                 aepsil = aepsil + real(media(i, j), DP)**2
