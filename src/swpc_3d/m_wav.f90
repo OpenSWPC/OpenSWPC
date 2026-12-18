@@ -86,7 +86,7 @@ contains
         end if
 
 
-        ntw = floor(real(nt - 1) / real(ntdec_w) + 1.0)
+        ntw = (nt - 1) / ntdec_w + 1
 
         call set_stinfo(fn_stloc, st_format)
 

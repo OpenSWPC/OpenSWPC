@@ -76,7 +76,7 @@ contains
             return
         end if
 
-        ntw = floor(real(nt - 1) / real(ntdec_w) + 1.0)
+        ntw = (nt - 1) / ntdec_w + 1
 
         !! FDM coefficients
         r40x = 9.0_MP / 8.0_MP / dx

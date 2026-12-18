@@ -191,7 +191,7 @@ contains
 
         !! First count-up Green's function grid points inside the MPI node
         ng = 0
-        ntw = floor(real(nt - 1) / real(ntdec_w) + 1.0)
+        ntw = (nt - 1) / ntdec_w + 1
 
         do
 
