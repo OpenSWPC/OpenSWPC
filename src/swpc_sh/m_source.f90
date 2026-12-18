@@ -156,7 +156,7 @@ contains
 
         !! count up all moment / body force
         if (bf_mode) then
-            M0 = sqrt(sum(fy_g(1:nsrc_g))**2)
+            M0 = sqrt(sum(fy_g(1:nsrc_g)**2))
             !! unit conversion for body wave source
             UC = UC * 10**3
         else
