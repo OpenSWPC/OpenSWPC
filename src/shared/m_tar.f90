@@ -220,7 +220,9 @@ contains
         integer :: m
 
         m = mod(fsize, 512)
-        write(io) null(m+1:512)
+        if (m /= 0 ) then
+            write(io) null(m+1:512)
+        end if
 
     end subroutine tar__wpad
 
