@@ -336,7 +336,7 @@ contains
         end do
 
         !! Copy header data to temprary arrays
-        fheader(1) = real(int(ss%delta * 1d7)) / 1e7
+        fheader(1) = real(anint(ss%delta * 1.0e7_DP) / 1.0e7_DP, SP)
         fheader(2) = real(ss%depmin)
         fheader(3) = real(ss%depmax)
         fheader(6) = real(ss%b)
