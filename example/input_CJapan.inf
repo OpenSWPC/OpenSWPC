@@ -94,6 +94,7 @@
   sw_wav_strain    = .false.           !! strain tansor trace
   ntdec_w          = 4                !! time decimation of waveform output
   st_format        = 'll'             !! station format: 'xy' or 'll'
+  st_coord         = 'cartesian'      !! station coordinate: 'cartesian' or 'geographic'
   fn_stloc         = 'dataset/station/hinet.stlst'  !! station location file
   wav_format       = 'sac'            !! 'sac' or 'csf'  ('sac' recommended)
   ntdec_w_prg      = 0                !!  waveform output during computation (0:off)
