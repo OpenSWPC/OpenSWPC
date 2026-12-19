@@ -285,7 +285,7 @@ contains
                 end do
                 sh_vel(1, i)%kcmpnm = "Vx"; sh_vel(1, i)%cmpinc = 90.0; sh_vel(1, i)%cmpaz = 0.0 + phi
                 sh_vel(2, i)%kcmpnm = "Vy"; sh_vel(2, i)%cmpinc = 90.0; sh_vel(2, i)%cmpaz = 90.0 + phi
-                sh_vel(3, i)%kcmpnm = "Vz"; sh_vel(3, i)%cmpinc = 90.0; sh_vel(3, i)%cmpaz = 0.0
+                sh_vel(3, i)%kcmpnm = "Vz"; sh_vel(3, i)%cmpinc =  0.0; sh_vel(3, i)%cmpaz = 0.0
 
                 sh_vel(:, i)%idep = 7
             end if

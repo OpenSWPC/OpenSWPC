@@ -581,7 +581,7 @@ contains
                     call initialize_sac_header(sh_vel(j, i), stnm(i), stlo(i), stla(i), xst(i), zst(i), mag)
                 end do
                 sh_vel(1, i)%kcmpnm = "Vx"; sh_vel(1, i)%cmpinc = 90.0; sh_vel(1, i)%cmpaz = 0.0 + phi
-                sh_vel(2, i)%kcmpnm = "Vz"; sh_vel(2, i)%cmpinc = 90.0; sh_vel(2, i)%cmpaz = 0.0
+                sh_vel(2, i)%kcmpnm = "Vz"; sh_vel(2, i)%cmpinc =  0.0; sh_vel(2, i)%cmpaz = 0.0
 
                 sh_vel(:, i)%idep = 7
             end if
@@ -591,7 +591,7 @@ contains
                     call initialize_sac_header(sh_disp(j, i), stnm(i), stlo(i), stla(i), xst(i), zst(i), mag)
                 end do
                 sh_disp(1, i)%kcmpnm = "Ux"; sh_disp(1, i)%cmpinc = 90.0; sh_disp(1, i)%cmpaz = 0.0 + phi
-                sh_disp(2, i)%kcmpnm = "Uz"; sh_disp(2, i)%cmpinc = 90.0; sh_disp(2, i)%cmpaz = 0.0
+                sh_disp(2, i)%kcmpnm = "Uz"; sh_disp(2, i)%cmpinc =  0.0; sh_disp(2, i)%cmpaz = 0.0
 
                 sh_disp(:, i)%idep = 6
             end if
