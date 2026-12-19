@@ -8,7 +8,7 @@ module m_version
     implicit none
     public
 
-    character(80), private :: VERSION = 'develop (post 26.09.3)'
+    character(80), private :: VERSION = '26.12 (doi:10.5281/zenodo.25409362)'
 
 contains
 
