@@ -633,6 +633,8 @@ contains
         real, intent(in) :: stlo0, stla0, xst0, zst0, mag0, merid0
         logical, save :: first_call = .true.
         type(sac__hdr), save :: sh0
+        real(SP), save :: merid_src
+        real(SP) :: xdum, ydum
 
         if (first_call) then
             call sac__init(sh0)
@@ -663,6 +665,10 @@ contains
             call daytim__ymd2jul(sh0%nzyear, sh0%nzmonth, sh0%nzday, sh0%nzjday)
             sh0%nzmsec = 0
 
+            if (is_geographic) then
+                call geomap__g2c(evlo, evla, clon, clat, phi, xdum, ydum, merid_src)
+            end if
+
             first_call = .false.
         end if
 
@@ -678,7 +684,11 @@ contains
         sh%az = std__rad2deg(atan2(0.0, xst0 - sx0))
         sh%baz = std__rad2deg(atan2(0.0, sx0 - xst0))
 
-        if (is_geographic) sh%user9 = merid0
+        if (is_geographic) then
+            sh%az  = modulo(sh%az  + phi + merid_src, 360.0_DP)
+            sh%baz = modulo(sh%baz + phi + merid0,    360.0_DP)
+            sh%user9 = merid0
+        end if
 
     end subroutine initialize_sac_header
 
