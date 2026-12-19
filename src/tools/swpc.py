@@ -75,6 +75,7 @@ def prm_new():
         'ntdec_w'         : 5,
         'ntdec_w_prg'     : 0, 
         'st_format'       : 'xy',
+        'st_coord'        : 'cartesian', 
         'fn_stloc'        : './example/stloc.xy',
         'wav_format'      : 'sac',
         'stf_format'      : 'xym0ij',
