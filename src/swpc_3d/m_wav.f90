@@ -32,6 +32,7 @@ module m_wav
     logical :: sw_wav_u = .false.
     logical :: sw_wav_stress = .false.
     logical :: sw_wav_strain = .false.
+    logical :: is_geographic = .false. 
 
     integer :: ntw ! number of wave samples
     real(SP), allocatable :: wav_vel(:, :, :), wav_disp(:, :, :)
@@ -46,6 +47,7 @@ module m_wav
     integer, allocatable :: ist(:), jst(:), kst(:)
     real(SP), allocatable :: stlo(:), stla(:)
     character(8), allocatable :: stnm(:)
+    real(SP), allocatable :: merid(:) ! meridian convergence (degree)
 
     real(MP) :: r40x, r40y, r40z, r41x, r41y, r41z
 
@@ -59,6 +61,7 @@ contains
         character(256) :: fn_stloc
         character(2) :: st_format
         character(256) :: command
+        character(256) :: st_coord
         integer :: i, err
 
         call pwatch__on('wav__setup')
@@ -72,6 +75,7 @@ contains
         call readini(io_prm, 'st_format', st_format, 'xy')
         call readini(io_prm, 'fn_stloc', fn_stloc, '')
         call readini(io_prm, 'ntdec_w_prg', ntdec_w_prg, 0)
+        call readini(io_prm, 'st_coord', st_coord, 'cartesian')
 
         call readini(io_prm, 'green_mode', green_mode, .false.)
         if (green_mode) then
@@ -85,6 +89,15 @@ contains
             return
         end if
 
+        select case(trim(st_coord))
+        case ('geographic', 'Geographic')
+            is_geographic = .true.
+        case ('cartesian', 'Cartesian')
+            is_geographic = .false.
+        case default
+            call info('unknown st_coord: ' // trim(st_coord) // '. Assumed cartesian.')
+            is_geographic = .false.
+        end select
 
         ntw = (nt - 1) / ntdec_w + 1
 
@@ -151,6 +164,7 @@ contains
         integer  :: ist_g, jst_g, kst_g
         character(3) :: zsw_g
         character(8) :: stnm_g
+        real(SP) :: merid_g
 
         open (newunit=io_stlst, file=trim(fn_stloc), action='read', status='old', iostat=err)
 
@@ -175,13 +189,13 @@ contains
             case ('xy')
 
                 read (abuf, *) xst_g, yst_g, zst_g, stnm_g, zsw_g
-                call geomap__c2g(xst_g, yst_g, clon, clat, phi, stlo_g, stla_g)
+                call geomap__c2g(xst_g, yst_g, clon, clat, phi, stlo_g, stla_g, merid_g)
 
             case ('ll')
                 read (abuf, *) stlo_g, stla_g, zst_g, stnm_g, zsw_g
                 call assert(-360. <= stlo_g .and. stlo_g <= 360.)
                 call assert(-90. <= stla_g .and. stla_g <= 90.)
-                call geomap__g2c(stlo_g, stla_g, clon, clat, phi, xst_g, yst_g)
+                call geomap__g2c(stlo_g, stla_g, clon, clat, phi, xst_g, yst_g, merid_g)
 
             case default
 
@@ -243,6 +257,7 @@ contains
                         allocate (ist(1), source=ist_g)
                         allocate (jst(1), source=jst_g)
                         allocate (kst(1), source=kst_g)
+                        allocate (merid(1), source=merid_g)
                     else
                         call std__extend_array(xst, xst_g)
                         call std__extend_array(yst, yst_g)
@@ -253,6 +268,7 @@ contains
                         call std__extend_array(ist, ist_g)
                         call std__extend_array(jst, jst_g)
                         call std__extend_array(kst, kst_g)
+                        call std__extend_array(merid, merid_g)
                     end if
                 end if
             else
@@ -281,29 +297,38 @@ contains
 
             if (sw_wav_v) then
                 do j = 1, 3
-                    call initialize_sac_header(sh_vel(j, i), stnm(i), stlo(i), stla(i), xst(i), yst(i), zst(i), mag)
+                    call initialize_sac_header(sh_vel(j, i), stnm(i), stlo(i), stla(i), xst(i), yst(i), zst(i), mag, merid(i))
                 end do
                 sh_vel(1, i)%kcmpnm = "Vx"; sh_vel(1, i)%cmpinc = 90.0; sh_vel(1, i)%cmpaz = 0.0 + phi
                 sh_vel(2, i)%kcmpnm = "Vy"; sh_vel(2, i)%cmpinc = 90.0; sh_vel(2, i)%cmpaz = 90.0 + phi
                 sh_vel(3, i)%kcmpnm = "Vz"; sh_vel(3, i)%cmpinc =  0.0; sh_vel(3, i)%cmpaz = 0.0
 
                 sh_vel(:, i)%idep = 7
+
+                if( is_geographic ) then
+                    sh_vel(1:2,i)%cmpaz = modulo(sh_vel(1:2,i)%cmpaz + merid(i), 360.0_DP)
+                end if
+
             end if
 
             if (sw_wav_u) then
                 do j = 1, 3
-                    call initialize_sac_header(sh_disp(j, i), stnm(i), stlo(i), stla(i), xst(i), yst(i), zst(i), mag)
+                    call initialize_sac_header(sh_disp(j, i), stnm(i), stlo(i), stla(i), xst(i), yst(i), zst(i), mag, merid(i))
                 end do
                 sh_disp(1, i)%kcmpnm = "Ux"; sh_disp(1, i)%cmpinc = 90.0; sh_disp(1, i)%cmpaz = 0.0 + phi
                 sh_disp(2, i)%kcmpnm = "Uy"; sh_disp(2, i)%cmpinc = 90.0; sh_disp(2, i)%cmpaz = 90.0 + phi
-                sh_disp(3, i)%kcmpnm = "Uz"; sh_disp(3, i)%cmpinc = 90.0; sh_disp(3, i)%cmpaz = 0.0
+                sh_disp(3, i)%kcmpnm = "Uz"; sh_disp(3, i)%cmpinc =  0.0; sh_disp(3, i)%cmpaz = 0.0
 
                 sh_disp(:, i)%idep = 6
+
+                if( is_geographic ) then
+                    sh_disp(1:2,i)%cmpaz = modulo(sh_disp(1:2,i)%cmpaz + merid(i), 360.0_DP)
+                end if                
             end if
 
             if (sw_wav_stress) then
                 do j = 1, 6
-                    call initialize_sac_header(sh_stress(j, i), stnm(i), stlo(i), stla(i), xst(i), yst(i), zst(i), mag)
+                    call initialize_sac_header(sh_stress(j, i), stnm(i), stlo(i), stla(i), xst(i), yst(i), zst(i), mag, merid(i))
                 end do
 
                 sh_stress(1, i)%kcmpnm = "Sxx"
@@ -314,11 +339,12 @@ contains
                 sh_stress(6, i)%kcmpnm = "Sxy"
 
                 sh_stress(:, i)%idep = 5
+
             end if
 
             if (sw_wav_strain) then
                 do j = 1, 6
-                    call initialize_sac_header(sh_strain(j, i), stnm(i), stlo(i), stla(i), xst(i), yst(i), zst(i), mag)
+                    call initialize_sac_header(sh_strain(j, i), stnm(i), stlo(i), stla(i), xst(i), yst(i), zst(i), mag, merid(i))
                 end do
 
                 sh_strain(1, i)%kcmpnm = "Exx"
@@ -329,17 +355,19 @@ contains
                 sh_strain(6, i)%kcmpnm = "Exy"
 
                 sh_strain(:, i)%idep = 5
+
             end if
+            
 
         end do
     end subroutine set_sac_header
 
-    subroutine initialize_sac_header(sh, stnm1, stlo1, stla1, xst1, yst1, zst1, mag1)
+    subroutine initialize_sac_header(sh, stnm1, stlo1, stla1, xst1, yst1, zst1, mag1, merid1)
 
         use m_daytim
         type(sac__hdr), intent(inout) :: sh
         character(*), intent(in) :: stnm1
-        real, intent(in) :: stlo1, stla1, xst1, yst1, zst1, mag1
+        real, intent(in) :: stlo1, stla1, xst1, yst1, zst1, mag1, merid1
         logical, save :: first_call = .true.
         type(sac__hdr), save :: sh0
 
@@ -391,6 +419,8 @@ contains
         sh%dist = sqrt((sx0 - xst1)**2 + (sy0 - yst1)**2)
         sh%az = std__rad2deg(atan2(yst1 - sy0, xst1 - sx0))
         sh%baz = std__rad2deg(atan2(sy0 - yst1, sx0 - xst1))
+
+        if (is_geographic) sh%user9 = merid1
 
     end subroutine initialize_sac_header
 
@@ -675,7 +705,7 @@ contains
         !$acc update self(wav_strain)
 
         if (trim(wav_format) == 'sac') then
-\
+
             do i = 1, nst
 
                 if (sw_wav_v) then
