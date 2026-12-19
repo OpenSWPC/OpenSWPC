@@ -5,8 +5,6 @@ module m_gk
     !! #### References
     !! - http://www.gsi.go.jp/common/000062452.pdf
     !! - http://www.gsi.go.jp/common/000065826.pdf
-    !! - http://surveycalc.gsi.go.jp/sokuchi/surveycalc/algorithm/xy2bl/xy2bl.htm
-    !! - http://surveycalc.gsi.go.jp/sokuchi/surveycalc/algorithm/bl2xy/bl2xy.htm
     !!
     !! Copyright 2013-2026 Takuto Maeda. All rights reserved. This project is released under the MIT license.
 
@@ -37,7 +35,7 @@ module m_gk
 
 contains
 
-    subroutine lltoxy_d(lon, lat, lon0, lat0, x, y)
+    subroutine lltoxy_d(lon, lat, lon0, lat0, x, y, gamma)
 
         real(DP), intent(in) :: lon
         real(DP), intent(in) :: lat
@@ -45,6 +43,7 @@ contains
         real(DP), intent(in) :: lat0
         real(DP), intent(out) :: x
         real(DP), intent(out) :: y
+        real(DP), intent(out), optional :: gamma ! meridian convergence
 
         real(DP) :: lam, lam0, phi, phi0
         real(DP) :: e2n
@@ -89,10 +88,33 @@ contains
         x = x / 1000
         y = y / 1000
 
+        !! meridian convergence
+        if(present(gamma)) then
+
+            block
+                real(DP) :: sigma, tau
+                real(DP) :: numer, denom
+
+                sigma = 1.0_DP
+                tau   = 0.0_DP
+
+                do j = 1, 5
+                    sigma = sigma + 2 * j * alpha(j) * cos(2 * j * xi) * cosh(2 * j * eta)
+                    tau   = tau   + 2 * j * alpha(j) * sin(2 * j * xi) * sinh(2 * j * eta)
+                end do
+
+                numer = tau   * sqrt(1 + tan_chi**2) + sigma * tan_chi * tan(lam - lam0)
+                denom = sigma * sqrt(1 + tan_chi**2) - tau   * tan_chi * tan(lam - lam0)
+
+                gamma = std__rad2deg(atan2(numer, denom))
+
+            end block
+        end if
+
     end subroutine lltoxy_d
 
 
-    subroutine lltoxy_s(lon, lat, lon0, lat0, x, y)
+    subroutine lltoxy_s(lon, lat, lon0, lat0, x, y, gamma)
 
         real(SP), intent(in) :: lon
         real(SP), intent(in) :: lat
@@ -100,17 +122,23 @@ contains
         real(SP), intent(in) :: lat0
         real(SP), intent(out) :: x
         real(SP), intent(out) :: y
+        real(SP), intent(out), optional :: gamma
 
-        real(DP) :: xx, yy
+        real(DP) :: xx, yy, ggamma
 
-        call lltoxy_d(dble(lon), dble(lat), dble(lon0), dble(lat0), xx, yy)
+        if(present(gamma)) then
+            call lltoxy_d(dble(lon), dble(lat), dble(lon0), dble(lat0), xx, yy, ggamma)
+            gamma = real(ggamma)
+        else
+            call lltoxy_d(dble(lon), dble(lat), dble(lon0), dble(lat0), xx, yy)
+        end if
         x = real(xx)
         y = real(yy)
 
     end subroutine lltoxy_s
 
 
-    subroutine xytoll_d(x, y, lon0, lat0, lon, lat)
+    subroutine xytoll_d(x, y, lon0, lat0, lon, lat, gamma)
 
         real(DP), intent(in)  :: x
         real(DP), intent(in)  :: y
@@ -118,6 +146,7 @@ contains
         real(DP), intent(in)  :: lat0
         real(DP), intent(out) :: lon
         real(DP), intent(out) :: lat
+        real(DP), intent(out), optional :: gamma ! meridian convergence
 
         real(DP) :: lam, lam0, phi, phi0
         real(DP) :: Abar
@@ -154,10 +183,31 @@ contains
         lon = std__rad2deg(lam)
         lat = std__rad2deg(phi)
 
+        if(present(gamma)) then
+            block
+                real(DP) :: tau, sigma
+                real(DP) :: numer, denom
+
+                sigma = 1.0_DP
+                tau   = 0.0_DP
+
+                do j = 1, 5
+                    sigma = sigma - 2 * j * beta(j) * cos(2 * j * xi) * cosh(2 * j * eta)
+                    tau   = tau   + 2 * j * beta(j) * sin(2 * j * xi) * sinh(2 * j * eta)
+                end do
+
+                numer = tau   + sigma * tan(xi2) * tanh(eta2)
+                denom = sigma - tau   * tan(xi2) * tanh(eta2)
+
+                gamma = std__rad2deg(atan2(numer, denom))
+                
+            end block
+        end if
+
     end subroutine xytoll_d
 
 
-    subroutine xytoll_s(x, y, lon0, lat0, lon, lat)
+    subroutine xytoll_s(x, y, lon0, lat0, lon, lat, gamma)
 
         real(SP), intent(in)  :: x
         real(SP), intent(in)  :: y
@@ -165,10 +215,16 @@ contains
         real(SP), intent(in)  :: lat0
         real(SP), intent(out) :: lon
         real(SP), intent(out) :: lat
+        real(SP), intent(out), optional :: gamma
 
-        real(DP) :: lon2, lat2
+        real(DP) :: lon2, lat2, gamma2
 
-        call xytoll_d(dble(x), dble(y), dble(lon0), dble(lat0), lon2, lat2)
+        if(present(gamma)) then
+            call xytoll_d(dble(x), dble(y), dble(lon0), dble(lat0), lon2, lat2, gamma2)
+            gamma = real(gamma2)
+        else
+            call xytoll_d(dble(x), dble(y), dble(lon0), dble(lat0), lon2, lat2)
+        end if
         lon = real(lon2)
         lat = real(lat2)
 

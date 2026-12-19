@@ -25,7 +25,7 @@ program ll2xy
     use m_version
     implicit none
 
-    real(SP) :: lat0, lon0, lat, lon, x, y, phi
+    real(SP) :: lat0, lon0, lat, lon, x, y, phi, gamma
     integer(SP) :: narg
     logical :: is_opt1, is_opt2
 
@@ -51,8 +51,8 @@ program ll2xy
     call assert(-360. <= lon0 .and. lon0 <= 360)
     call assert(-90. <= lat0 .and. lat0 <= 90)
 
-    call geomap__g2c(lon, lat, lon0, lat0, phi, x, y)
-    write (output_unit, '(2ES20.10)') x, y
+    call geomap__g2c(lon, lat, lon0, lat0, phi, x, y, gamma)
+    write (output_unit, '(2ES20.10, F12.6)') x, y, gamma
 
 contains
 

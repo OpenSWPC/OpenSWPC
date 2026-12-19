@@ -25,7 +25,7 @@ program xy2ll
     use m_version
     use m_debug
     implicit none
-    real(SP) :: lat0, lon0, lat, lon, x, y, phi
+    real(SP) :: lat0, lon0, lat, lon, x, y, phi, gamma
     integer(SP) :: narg
     logical :: is_opt1, is_opt2
 
@@ -49,8 +49,8 @@ program xy2ll
     call assert(-360. <= lon0 .and. lon0 <= 360)
     call assert(-90. <= lat0 .and. lat0 <= 90)
 
-    call geomap__c2g(x, y, lon0, lat0, phi, lon, lat)
-    write (output_unit, '(2ES20.10)') lon, lat
+    call geomap__c2g(x, y, lon0, lat0, phi, lon, lat, gamma)
+    write (output_unit, '(2ES20.10, F12.6)') lon, lat, gamma
 
 contains
 
